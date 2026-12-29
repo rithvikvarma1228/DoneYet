@@ -3,6 +3,7 @@ import android.app.*;
 import android.content.*;
 import android.os.*;
 import android.webkit.*;
+import android.view.WindowInsets;
 import android.net.Uri;
 import android.speech.RecognizerIntent;
 import android.provider.Settings;
@@ -18,10 +19,33 @@ public class Setup extends Activity {
   android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
   frame.setBackgroundColor(0xff101112);
   frame.addView(web);
-  frame.setOnApplyWindowInsetsListener((v,in)->{
-   v.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in;
-  });
+  if(Build.VERSION.SDK_INT>=30){
+   // Let the outer frame own all safe-area spacing, including in landscape.
+   getWindow().setDecorFitsSystemWindows(false);
+   frame.setOnApplyWindowInsetsListener((v,in)->{
+    int types=WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout();
+    android.graphics.Insets safe=in.getInsetsIgnoringVisibility(types);
+    int keyboard=in.getInsets(WindowInsets.Type.ime()).bottom;
+    v.setPadding(safe.left,safe.top,safe.right,Math.max(safe.bottom,keyboard));
+    return WindowInsets.CONSUMED;
+   });
+  }else{
+   frame.setOnApplyWindowInsetsListener((v,in)->{
+    int left=in.getSystemWindowInsetLeft(),top=in.getSystemWindowInsetTop();
+    int right=in.getSystemWindowInsetRight(),bottom=in.getSystemWindowInsetBottom();
+    if(Build.VERSION.SDK_INT>=28 && in.getDisplayCutout()!=null){
+     android.view.DisplayCutout cutout=in.getDisplayCutout();
+     left=Math.max(left,cutout.getSafeInsetLeft());
+     top=Math.max(top,cutout.getSafeInsetTop());
+     right=Math.max(right,cutout.getSafeInsetRight());
+     bottom=Math.max(bottom,cutout.getSafeInsetBottom());
+    }
+    v.setPadding(left,top,right,bottom);
+    return in.consumeSystemWindowInsets();
+   });
+  }
   setContentView(frame);
+  frame.post(frame::requestApplyInsets);
   web.getSettings().setJavaScriptEnabled(true);
   web.getSettings().setDomStorageEnabled(true);
   web.getSettings().setAllowFileAccess(false);
