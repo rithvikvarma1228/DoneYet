@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:padding="12dp" android:background="#1B1C1F" android:layout_width="match_parent" android:layout_height="match_parent">
+<TextView android:id="@+id/status" android:text="DoneYet   ↻" android:textColor="#BDFF60" android:textSize="17sp" android:layout_width="match_parent" android:layout_height="36dp"/>
+<LinearLayout android:id="@+id/list" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+</LinearLayout>
