@@ -4,8 +4,9 @@ cd "$(dirname "$0")"
 : "${ANDROID_JAR:?}" "${BUILD_TOOLS:?}" "${SIGN_KEY:?}" "${KEY_PASS:?}"
 export PATH="$BUILD_TOOLS:$JAVA_HOME/bin:$PATH"
 work=$(mktemp -d)
+echo "$work"
 mkdir "$work/classes" "$work/gen"
-sed 's/<manifest /<manifest package="app.doneyet" android:versionCode="4" android:versionName="2.1.1" /' src/main/AndroidManifest.xml > "$work/AndroidManifest.xml"
+sed 's/<manifest /<manifest package="app.doneyet" android:versionCode="5" android:versionName="3.0" /' src/main/AndroidManifest.xml > "$work/AndroidManifest.xml"
 aapt2 compile --dir src/main/res -o "$work/resources.zip"
 aapt2 link -o "$work/app.apk" -I "$ANDROID_JAR" --manifest "$work/AndroidManifest.xml" --java "$work/gen" -A src/main/assets "$work/resources.zip"
 javac -encoding UTF-8 --release 8 -classpath "$ANDROID_JAR" -d "$work/classes" "$work/gen/app/doneyet/R.java" src/main/java/app/doneyet/*.java
