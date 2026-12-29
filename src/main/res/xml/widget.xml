@@ -1,1 +1,6 @@
-<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="180dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000" android:initialLayout="@layout/goals"/>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp" android:minHeight="165dp"
+    android:targetCellWidth="4" android:targetCellHeight="3"
+    android:minResizeWidth="210dp" android:minResizeHeight="145dp"
+    android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000"
+    android:previewImage="@drawable/history_preview" android:initialLayout="@layout/history"/>

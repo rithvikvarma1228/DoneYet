@@ -28,8 +28,6 @@ let s,
   toastTimer;
 const cats = {
   Coding: ["code-xml", "#c4a4ff"],
-  Motovlogging: ["video", "#ffac71"],
-  Content: ["clapperboard", "#73c9ff"],
   Fitness: ["dumbbell", "#95dc83"],
   Learning: ["book-open", "#f597ba"],
   Personal: ["star", "#f9cc66"],
@@ -236,7 +234,7 @@ function draw() {
           "All goals",
           "Pending",
           "Completed",
-          ...list.map((g) => g.cat),
+          ...list.map((g) => g.cat).filter((c) => !["Motovlogging", "Content"].includes(c)),
         ]),
       ]
         .map(

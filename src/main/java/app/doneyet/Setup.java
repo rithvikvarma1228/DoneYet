@@ -14,10 +14,14 @@ public class Setup extends Activity {
   super.onCreate(b);
   web=new WebView(this);
   web.setBackgroundColor(0xff101112);
-  web.setOnApplyWindowInsetsListener((v,in)->{
+  // Inset the container. WebView can ignore padding on the page itself.
+  android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
+  frame.setBackgroundColor(0xff101112);
+  frame.addView(web);
+  frame.setOnApplyWindowInsetsListener((v,in)->{
    v.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in;
   });
-  setContentView(web);
+  setContentView(frame);
   web.getSettings().setJavaScriptEnabled(true);
   web.getSettings().setDomStorageEnabled(true);
   web.getSettings().setAllowFileAccess(false);

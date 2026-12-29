@@ -13,10 +13,11 @@ class Store {
   JSONObject s;
   if(raw==null){
    s=new JSONObject("{days:{},templates:[],solved:{},ideas:[],user:'',review:'22:00',delay:15}");
-   String[] items={"Solve LeetCode problems|Coding|19:00","Shoot a motovlog|Motovlogging|17:30","Edit ride footage|Content|20:00","Evening workout|Fitness|18:00","Read 10 pages|Learning|21:00"};
+   // IDs 1 and 2 belonged to the retired starter goals.
+   String[] items={"Solve LeetCode problems|Coding|19:00","Evening workout|Fitness|18:00","Read 10 pages|Learning|21:00"};
    for(int j=0;j<items.length;j++){
     String[] v=items[j].split("[|]");
-    s.getJSONArray("templates").put(new JSONObject().put("title",v[0]).put("cat",v[1]).put("time",v[2]).put("id",""+j).put("target",j==0?3:1).put("daily",true).put("auto",j==0).put("n",0));
+    s.getJSONArray("templates").put(new JSONObject().put("title",v[0]).put("cat",v[1]).put("time",v[2]).put("id",j==0?"0":String.valueOf(j+2)).put("target",j==0?3:1).put("daily",true).put("auto",j==0).put("n",0));
    }
   }else s=new JSONObject(raw);
   String d=day();
@@ -24,7 +25,24 @@ class Store {
    s.put("date",d).put("events",new JSONObject());
    if(!s.getJSONObject("days").has(d))s.getJSONObject("days").put(d,new JSONArray(s.getJSONArray("templates").toString()));
   }
+  if(!s.optBoolean("starterCleanup")){
+   removeRetired(c,s.getJSONArray("templates"));
+   removeRetired(c,rows(s));
+   s.put("starterCleanup",true);
+  }
   return s.put("now",LocalTime.now().toString().substring(0,5)).put("alerts",c.getSystemService(NotificationManager.class).areNotificationsEnabled()).put("ready",true);
+ }
+ // Leave history, user-created goals and renamed starters alone.
+ static void removeRetired(Context c,JSONArray list)throws Exception{
+  for(int i=list.length()-1;i>=0;i--){
+   JSONObject g=list.getJSONObject(i);
+   String id=g.optString("id"),title=g.optString("title");
+   if(("1".equals(id)&&"Shoot a motovlog".equals(title))||
+      ("2".equals(id)&&"Edit ride footage".equals(title))){
+    c.getSystemService(NotificationManager.class).cancel((id+g.optString("time")).hashCode());
+    list.remove(i);
+   }
+  }
  }
  static JSONArray rows(JSONObject s)throws Exception{return s.getJSONObject("days").getJSONArray(s.getString("date"));}
  static boolean linked(JSONObject s,JSONObject g){return g.optBoolean("auto")&&!s.optString("user").isEmpty();}
